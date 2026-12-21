@@ -1,0 +1,5 @@
+$schema: https://azuremlschemas.azureedge.net/latest/azureBlob.schema.json
+name: renewal_blob
+type: azure_blob
+account_name: exampleprivatestorage
+container_name: renewals

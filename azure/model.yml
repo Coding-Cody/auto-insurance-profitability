@@ -1,0 +1,5 @@
+$schema: https://azuremlschemas.azureedge.net/latest/model.schema.json
+name: auto_policy_glm
+version: 1
+type: custom_model
+path: ../artifacts/v1.joblib

@@ -1,0 +1,12 @@
+# Internal operating policy illustration, not an Azure CLI schema
+monitor:
+  monthly: [missingness, category_mix, score_psi, contact_cost]
+  after_development: [observed_to_expected, brier, subgroup_error, trial_roi]
+  psi_investigate: 0.10
+challenger:
+  mode: shadow
+  same_snapshot: true
+  approval: [actuarial, privacy, operations]
+rollback:
+  action: pause_calls_and_replay
+  pin_model: azureml:auto_policy_glm:1

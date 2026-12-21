@@ -1,0 +1,7 @@
+$schema: https://azuremlschemas.azureedge.net/latest/schedule.schema.json
+name: monthly_renewal_review
+trigger:
+  type: cron
+  expression: "0 6 1 * *"
+  time_zone: UTC
+create_job: ./score.yml

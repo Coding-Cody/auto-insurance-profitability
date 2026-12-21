@@ -1,0 +1,12 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+code: ..
+compute: azureml:cpu-cluster
+environment: azureml:renewal-python:1
+inputs:
+  archive: {type: uri_file, path: "azureml:public_motor_archive:1"}
+outputs:
+  bundle: {type: uri_folder}
+command: >-
+  mkdir -p data/raw artifacts && cp ${{inputs.archive}} data/raw/motor.zip &&
+  python -m src.pipeline && cp artifacts/v1.joblib ${{outputs.bundle}}/v1.joblib

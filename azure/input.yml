@@ -1,0 +1,5 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: renewal_snapshot
+version: 1
+type: uri_file
+path: azureml://datastores/renewal_blob/paths/snapshots/2024/sample.csv

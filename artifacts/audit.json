@@ -1,0 +1,1 @@
+{"rows": 354140, "policies": 185678, "missing": {"vehicle_age": 2, "age_driving_licence": 2, "fuel_type": 1287, "vehicle_value": 513}, "duplicates": 0, "zero_exposure": 49, "premium_difference": 1.1388252141308897e-07, "zero_loss_claim_rows": 8543, "max_loss": 571128.318}

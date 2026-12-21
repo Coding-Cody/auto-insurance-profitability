@@ -1,0 +1,67 @@
+# Auto Insurance Customer Profitability & Renewal Optimization
+
+An independent Streamlit study of optional service outreach. Start with the executive summary, open the market stress view, then vary uplift and budget in the sidebar. Use Technical mode for the code behind each page. The original portfolio stays in the parent directory.
+
+![Executive summary](docs/desktop.png)
+![Financial comparison](docs/charts.png)
+
+[Mobile layout](docs/mobile.png) · [Business brief](docs/Executive_Summary.md) · [Interview walkthrough](docs/Interview_Walkthrough.md) · [35 interview questions](docs/Technical_Interview_QA.md) · [Learning guide](docs/Project_Learning_Guide.md)
+
+## Decision and evidence
+
+With illustrative fees of €8, 800 calls, 10,000 policies and a three-point response, expected additional renewals are 24. The model projects €4,841 net versus −€3,696 under churn-first selection. Ranking by conditional value ties the profit rule. An adverse scenario reduces expected five-year contribution from €534,584 to −€137,034. These results depend on simulated response, forecast assumptions and imperfect predictions.
+
+On 2024 outcomes, two-part cost deviance is 88.046 versus 93.574 for the portfolio mean. Predicted incurred cost is 96.47% of actual. Logistic persistence AUC is 0.626 and Brier 0.1468. The target is continued active status, with cancellations of unknown cause. The trial is synthetic and separate from the budget calculator. Its overall point estimate is −€0.94 per treatment despite higher persistence. Test the intervention before rollout.
+
+## Local review on Windows
+
+From the insurance_profitability folder, use Python 3.12. For the current machine, run **.\review.ps1** in PowerShell. The script uses an existing environment and listens on localhost. For a portable setup use these commands.
+
+~~~powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8541
+~~~
+
+The normal dashboard needs the included artifacts and no training. Open http://127.0.0.1:8541. Keep the server running while testing. The local vehicle file is intentionally ignored for publication. Rebuild it using the public source where permitted.
+
+## Reproduction
+
+Run from this directory. Use a shell with curl and access to the public hosts. The pipeline verifies the original CSV and workbook hashes, rebuilds the DuckDB cohort, fits all models, evaluates, scores the sample, simulates the RCT and extracts market tables. Seed 42 fixes the sample and model stochasticity. The FSRA table and GISA financial exhibit are reviewed transcriptions checked into artifacts. They require manual verification when reports change.
+
+~~~powershell
+python -m pip install -r requirements-build.txt
+python -m src.download
+python -m src.pipeline
+python -m src.track
+python -m src.batch_score --input data/sample.csv --output artifacts/sample_scores.csv
+python -m unittest discover -s tests
+python -m tests.ui
+python tests/browser.py
+~~~
+
+The two last tests require the app files and the browser test requires local Chrome and the running server. For training only, run python -m src.build followed by python -m src.train. The batch command accepts one trusted v1 bundle and one snapshot. See [field definitions](docs/Data_Dictionary.md). Only load trusted joblib artifacts. For MLflow the local file backend is enabled explicitly. No remote tracing or deployment is required.
+
+## Source register
+
+Accessed 21 December 2026. No Allstate data. Keep markets and currencies separate.
+
+| Source | Unit and licence | Role |
+|---|---|---|
+| Espinosa, Lledó & Atance (2026), [Mendeley v1](https://doi.org/10.17632/sw4jmdb2sm.1), [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13234478/) | 354,140 Spanish policy-years, 2022–24, 47 fields, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Reconstructed annual history, model fitting, derived extracts and figures. One coherent portfolio supplies both cost and persistence. Other portfolios would not resolve this book's missing renewal events. |
+| [IBC How Cars Measure Up](https://www.ibc.ca/insurance-basics/auto/how-cars-measure-up) | 2026 workbook, 5,836 populated vehicle rows, model years 1998–2026 | Index data with average 100. Coverage-specific suppression, no exposure weights. Read-only local processing. |
+| [GISA Ontario](https://www.gisa.ca/StatisticalInformation) | [Definitions](https://www.gisa.ca/Documents/View/2348), [actual losses](https://www.gisa.ca/Documents/View/6325) and [P&L](https://www.gisa.ca/Documents/View/6014) | 60 annual coverage rows for 2021–25 and three 2023–25 financial rows. CAD only. Do not sum overlapping coverage categories. |
+| [FSRA annual review](https://www.fsrao.ca/industry/auto-insurance/regulatory-framework/guidance-auto-insurance/ontario-private-passenger-automobile-annual-review-based-industry-data-december-31-2025) | 2025 year-end data, December 2026 guidance, six benchmark ranges | Scenario anchors. Applied hypothetically to Spanish forecasts. |
+| Local synthetic assignment | 40,000 draws, no observed outreach | Method demonstration. No real treatment effect inferred. |
+
+Canadian sources are public reports. Open redistribution rights were not established. Keep original files private and check permissions for derived tables and the portfolio contact card before external publication.
+
+## Deployment and limitations
+
+[Architecture](docs/Architecture.md) · [Model cards](docs/Model_Cards.md) · [Assumptions](docs/Business_Assumptions.md) · [Progress](PROGRESS.md)
+
+For Streamlit Community Cloud, use this folder as the repository root, set app.py as the entry file and Python 3.12. Include the app, utils, src, docs, requirements.txt, .streamlit/config.toml and approved compact artifacts. Exclude local environment folders, raw data, tracking runs, model binaries and secrets. Confirm authorization for the photo and contact information before publishing. Without the IBC extract the vehicle tab displays local retrieval instructions. No cloud instance was provisioned.
+
+Limitations include recurring policy IDs across time, unverified availability of historic reserves, short exposures, no exact renewal dates or customer relationships, no local Canadian policy model, and insufficient observed periods to validate a five-year forecast. Operational recommendations always require human review.
+

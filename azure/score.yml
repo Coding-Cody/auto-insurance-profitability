@@ -1,0 +1,10 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+settings:
+  default_compute: azureml:cpu-cluster
+jobs:
+  inference:
+    component: ./component.yml
+    inputs:
+      snapshot: {type: uri_file, path: "azureml:renewal_snapshot:1"}
+      model: {type: custom_model, path: "azureml:auto_policy_glm:1"}

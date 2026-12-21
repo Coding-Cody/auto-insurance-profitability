@@ -1,0 +1,4 @@
+$schema: https://azuremlschemas.azureedge.net/latest/batchEndpoint.schema.json
+name: renewal-review-demo
+auth_mode: aad_token
+description: Optional outreach review only

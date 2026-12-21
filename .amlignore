@@ -1,0 +1,11 @@
+.deps/
+.tracking/
+mlruns/
+data/
+artifacts/
+docs/
+tests/
+*.log
+Cody.JPG
+.git/
+.venv/

@@ -1,0 +1,14 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: renewal_score
+version: 1
+inputs:
+  snapshot: {type: uri_file}
+  model: {type: custom_model}
+outputs:
+  scores: {type: uri_folder}
+code: ..
+environment: azureml:renewal-python:1
+command: >-
+  python -m src.batch_score --input ${{inputs.snapshot}} --model ${{inputs.model}}
+  --output ${{outputs.scores}}/scores.csv
