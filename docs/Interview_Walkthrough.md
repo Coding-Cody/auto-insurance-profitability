@@ -1,23 +1,37 @@
+# Presenting the policy lifetime value case
+
 ### 60 seconds
 
-“I built an independent auto renewal study around one decision. Which customers should receive a limited number of optional service calls? I used Spanish policy history to estimate claim costs and continued activity. I kept Canadian market evidence separate and used it to stress future margins. On 10,000 sample policies, assuming three points of response, 800 value-ranked calls would add roughly €4,841 after costs. Calling the highest cancellation risks would lose about €3,696. We have no observed response data. My recommendation is to test the service intervention with a randomized control and judge it on mature underwriting contribution.”
+“I started with a question a retention team faces every month. Which policyholders would justify the cost of an extra service call? The portfolio contains three years of Spanish motor insurance data. I built separate estimates of claim frequency, claim size and continued coverage, then combined them into discounted policy value.
 
-### Five minutes
+“On the first observable year, the model improved group forecasts but ranked individual policies slightly worse than a simple coverage benchmark. That changes my recommendation. An illustrative 800-call campaign projects about €4,841 in net contribution if calls raise persistence by three percentage points. I'd test that assumption in a randomized pilot before committing the budget.”
 
-Spend one minute on the executive summary. Point out the value-ranking tie. Spend one on Ontario experience and the different meanings of relative frequency and dollar loss cost. In the stress view compare baseline with adverse growth. In the optimizer take uplift to zero and show the budget remaining. Finish with one policy waterfall and the proposed trial.
+### Five minutes · Main walkthrough
+
+Use Business mode and the default scenario. Follow the numbered Next links. Each step answers one question.
+
+1. **Portfolio Overview · 35 seconds.** “The file has 354,140 policy-years and 185,678 policy IDs. Exposure measures the time insured. Average premium less claims per exposed year fell from about €153 to €103 before expenses. A renewal’s value depends on its future margin.” Point out the 2024 full-book loss ratio of 74.7%. The 81.2% active rate refers to policies followed from 2023.
+2. **Prediction Targets · 40 seconds.** “The policy ID links annual snapshots. It cannot identify a household or prove a renewal offer was accepted. I used next-year active status as a proxy. Claim count and claim size explain the expected cost of continued coverage.” Show the year split and introduce policy 126733.
+3. **Model Selection · 60 seconds.** “For annual cost, the two-part model narrowly beat direct Tweedie on validation deviance. LightGBM came closer on total losses. Separate frequency and severity models make it easier to diagnose a miss.” Select Persistence. “Logistic regression edged ahead on validation, but its AUC fell from 0.684 to 0.626 in 2024. That matters when prioritizing individuals.”
+4. **Customer Lifetime Value · 70 seconds.** “For policy 126733, €495.58 of premium covers €251.09 of expected losses and €113.98 of costs, leaving €130.51 in year one. If the policy renews, the five-year discounted value is €411.28. The current 82.5% persistence estimate brings the value before renewal to €339.51.” Follow the annual survival weights. The calculation uses the unrounded probability.
+5. **CLV Accuracy · 45 seconds.** “This historical test steps back one year. Group WAPE improved from 48.3% to 32.8%, but total contribution was underpredicted by €1.07 million. Value concordance was 55.8% versus 57.0% for the coverage benchmark. Only one year of the projection can be checked.”
+6. **Retention Optimization · 50 seconds.** “An extra renewal is worth the conditional €411.28. Three points of assumed response make the benefit €12.34, or €4.34 after the call. Across the sample, value and profit ranking tie under these assumptions.” Set uplift to zero. The optional campaign stops. Restore the default and finish with the randomized pilot proposal.
 
 ### Fifteen minutes
 
-Use the first five minutes above. Give two minutes to the policy-year join and the absence of exact renewal dates. Spend three on Poisson exposure, Gamma zeros and the Tweedie benchmark. Open the holdout calibration chart. Spend two on declining AUC and the distinction between score ranking and causal response. Use the remaining three to walk through €400 conditional value, €8 cost and a two-point break-even response. Explain how the trial would replace that assumption.
+Start with the five-minute case. Add two minutes on Data Pipeline & Quality for eligibility and censoring. Spend three minutes on exposure weighting, positive severity and zero-cost reports in Loss Cost Modelling. Use two minutes for the CLV accuracy discussion below. Finish with three minutes on experiment assignment, guardrails and delayed loss outcomes.
 
 ### Thirty minutes
 
-Use the fifteen-minute walkthrough. Spend four more minutes on repeated policies, development of outstanding reserves, the top loss tail and why validation differed from holdout. Spend four on treatment assignment, independent evaluation and sample size. Spend four on batch scoring, MLflow, PSI and rollback. Reserve three for questions about Canadian transportability, approval gates and what local data you would request. Close by asking which uncertainty would most change the pilot decision.
+Extend the fifteen-minute version with four minutes on calibration, claim development and repeated policies. Spend three minutes on Model Explainability and the Individual Policy Explorer. Use three minutes for the separate Canadian analysis, three for batch operations and monitoring, and two for questions.
 
+### Canadian market analysis · Optional follow-up
+
+Open this path when asked how the case relates to Canadian insurance. Ontario industry experience describes local premium and loss cost trends. IBC indices compare relative vehicle experience without exposure weights. FSRA ranges motivate the scenario choices. The Market Stress Testing page applies those growth assumptions to the same Spanish policies and euro cash flows. There is no Canadian policy-level validation. A local rollout would need dated offers, local claims histories and intervention results.
 
 ### CLV accuracy · 90-second interview demonstration
 
-“Before using a five-year forecast, I checked the first year we could observe. I froze the 2023 inputs and measured the discounted contribution of policies still active at the end of 2024. We have no exact renewal dates, so this leaves out partial-year cash flows on cancellations.
+“Before using a five-year forecast, I checked the first observable year. I froze the 2023 inputs and measured the discounted contribution of policies still active at the end of 2024. Exact renewal dates are unavailable. This proxy leaves out partial-year cash flows on cancellations.
 
 “My benchmark knows each policy's premium and uses historic average persistence and claim costs within each coverage. I used first-observed cohorts because this portfolio does not record acquisition channel. Across ten groups, the model reduced WAPE from 48.3% to 32.8%. Yet it underpredicted total contribution by €1.07 million. WAPE compares absolute group errors while the book gap sums signed misses. Better than the benchmark can still be too inaccurate for a finance commitment.
 

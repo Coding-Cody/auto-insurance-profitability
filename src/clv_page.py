@@ -98,7 +98,7 @@ def diagnostics(metrics, cells, covers, cal, details, chart):
             euros,
         )
         st.caption(
-            "Cohort means the first year we observe the policy. The file begins in 2022, so some policies may be older. No distribution channel is recorded."
+            "Cohort identifies the first year a policy appears in the data. The file begins in 2022, so some policies may be older. No distribution channel is recorded."
         )
     with d:
         st.write("**Predicted and observed persistence by model decile**")
@@ -206,7 +206,7 @@ def scorecards(metrics, cards, chart):
 
 def accuracy_page(technical, read, cards, chart):
     st.write(
-        "**Can we trust the first year of projected policy value?** We scored active policies at the end of 2023 and checked their status and contribution in 2024."
+        "**How reliable is the first year of projected policy value?** The historical test steps back one year. Forecasts made from the 2023 snapshot can be compared with 2024 status and contribution. The example policy from the current scoring sample is outside this historical assessment."
     )
     st.caption(
         "Fixed historical backtest · 15% operating expense · 8% commission · 5% discount. Sidebar scenarios do not change this test. Years two through five remain projections."

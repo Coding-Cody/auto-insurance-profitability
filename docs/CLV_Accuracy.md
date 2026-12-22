@@ -1,4 +1,4 @@
-### What we can verify
+### What the data can verify
 
 The test covers the first discounted cash flow of a policy-level CLV proxy. A 2023 origin must be active, have positive premium and exposure, and have observed 2024 status. The 105,355 records include 40,379 training IDs in a later period. Results apply to recurring business. There is no independent five-year test or randomized intervention outcome.
 

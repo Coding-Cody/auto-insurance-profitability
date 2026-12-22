@@ -2,9 +2,9 @@ from streamlit.testing.v1 import AppTest
 
 a = AppTest.from_file("../app.py", default_timeout=45).run()
 assert not a.exception, a.exception
-print("Executive loaded", flush=True)
+assert "Which renewals are worth a call?" in str([w.value for w in a.markdown])
 a.number_input[0].set_value(0).run()
-assert "Hold the outreach" in str([w.value for w in a.markdown])
+assert not a.exception
 a.number_input[0].set_value(8000)
 a.slider[0].set_value(500)
 a.select_slider[0].set_value(1)
@@ -12,7 +12,7 @@ a.radio[0].set_value("Technical").run()
 assert not a.exception and len(a.code)
 print("Controls passed", flush=True)
 for i, path in enumerate(
-    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14 clv-accuracy".split(),
+    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14 clv-accuracy overview model-selection".split(),
     1,
 ):
     a = AppTest.from_string(
@@ -40,3 +40,14 @@ for i, path in enumerate(
         assert not a.exception and a.info
     if path == "customer8":
         assert not a.latex
+
+    if path == "model-selection":
+        for target in ["Frequency", "Severity", "Persistence"]:
+            a.radio[0].set_value(target).run()
+            assert not a.exception and a.get("html")
+    if path == "retention10":
+        zero = AppTest.from_string(
+            "from src.views import display\nfrom src.economics import Terms\ndisplay(10,'Retention',[],False,Terms(budget=0),500)",
+            default_timeout=30,
+        ).run()
+        assert "Hold the outreach" in str([w.value for w in zero.markdown])

@@ -16,7 +16,7 @@ With exposure E, count N and incurred amount Y, frequency is ΣN/ΣE and severit
 
 Gamma uses positive continuous outcomes, a log mean and variance proportional to squared mean. Each positive policy contributes Y/N with weight N. Rows with counts but zero loss enter frequency. Multiply the positive mean by the share of claims in positive rows to restore the training denominator. This simplification assumes the share is constant. Check it across segments. Reported loss includes estimates for outstanding claims, so the latest year may develop.
 
-A Tweedie compound Poisson–Gamma target with power between one and two allows both zeros and positive amounts in a single model. We use 1.5. Compare on the same exposure-weighted loss scale. Heavy claims can reverse the ranking. The top 1% of holdout rows contribute 42.36% of losses. Report uncapped economics even when testing robust fits.
+A Tweedie compound Poisson–Gamma target with power between one and two allows both zeros and positive amounts in a single model. The benchmark uses 1.5. Compare on the same exposure-weighted loss scale. Heavy claims can reverse the ranking. The top 1% of holdout rows contribute 42.36% of losses. Report uncapped economics even when testing robust fits.
 
 ### 5. Judge probability and value separately
 

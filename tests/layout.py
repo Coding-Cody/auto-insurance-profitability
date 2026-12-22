@@ -16,7 +16,7 @@ with sync_playwright() as p:
         ("market9", ".js-plotly-plot"),
         ("model7", ".ins-report"),
         ("customer8", ".ins-report"),
-        ("", ".js-plotly-plot"),
+        ("executive", ".js-plotly-plot"),
     ]:
         page.goto("http://127.0.0.1:8546/" + route)
         page.locator(selector).first.wait_for()
@@ -43,8 +43,8 @@ with sync_playwright() as p:
                 page.locator(".ins-report").first.screenshot(
                     path=out / f"portfolio{width}.png"
                 )
-            if width == 1920 and route in ("retention10", "canadian1", "market9", ""):
-                n = {"retention10": 3, "canadian1": 2, "market9": 0, "": 1}[route]
+            if width == 1920 and route in ("retention10", "canadian1", "market9", "executive"):
+                n = {"retention10": 3, "canadian1": 2, "market9": 0, "executive": 1}[route]
                 page.locator("[data-testid=stPlotlyChart]").nth(n).screenshot(
                     path=out / f"{route}plot.png"
                 )

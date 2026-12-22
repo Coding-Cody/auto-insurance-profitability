@@ -13,72 +13,115 @@ st.set_page_config(
 )
 inject_global_styles()
 st.space("medium")
-groups = {
-    "Business overview": ["Executive Summary", "Canadian Market Intelligence"],
-    "Data foundation": [
-        "Data Pipeline & Quality",
-        "Portfolio Analytics",
-        "Feature Engineering",
-    ],
-    "Predictive modelling": [
-        "Loss Cost Modelling",
-        "Renewal Modelling",
-        "Model Explainability",
-    ],
-    "Business decisions": [
-        "Customer Lifetime Value",
-        "Market Stress Testing",
-        "Retention Optimization",
-        "Individual Policy Explorer",
-    ],
-    "Operations": [
-        "Experimentation & Causal Inference",
-        "Deployment & Monitoring",
-        "Methodology & Governance",
-    ],
+# Stable routes are independent of the order of the walkthrough.
+routes = [
+    ("Executive Summary", "executive", "dashboard"),
+    ("Canadian Market Intelligence", "canadian1", "public"),
+    ("Data Pipeline & Quality", "data2", "database"),
+    ("Portfolio Analytics", "portfolio3", "pie_chart"),
+    ("Prediction Targets", "feature4", "construction"),
+    ("Loss Cost Modelling", "loss5", "analytics"),
+    ("Renewal Modelling", "renewal6", "autorenew"),
+    ("Model Explainability", "model7", "search"),
+    ("Customer Lifetime Value", "customer8", "payments"),
+    ("Market Stress Testing", "market9", "trending_down"),
+    ("Retention Optimization", "retention10", "tune"),
+    ("Individual Policy Explorer", "individual11", "person"),
+    ("Experimentation & Causal Inference", "experimentation12", "science"),
+    ("Deployment & Monitoring", "deployment13", "monitor_heart"),
+    ("Methodology & Governance", "methodology14", "menu_book"),
+    ("CLV Accuracy", "clv-accuracy", "fact_check"),
+    ("Portfolio Overview", "overview", "home"),
+    ("Model Selection", "model-selection", "compare_arrows"),
+]
+walkthrough = [16, 4, 17, 8, 15, 10]
+market_path = [1, 9]
+extra = {
+    "Data & model details": [2, 3, 5, 6, 7, 11],
+    "Testing & operations": [12, 13, 14],
 }
-icons = "home public database pie_chart construction analytics autorenew search payments trending_down tune person science monitor_heart menu_book".split()
-pages = []
-nav = {}
 
 
-def make(i, title):
+def make(i, title, slug, icon):
     def view():
+        if i in walkthrough or i in market_path:
+            path = walkthrough if i in walkthrough else market_path
+            j = path.index(i)
+            flow = (
+                "Policy lifetime value"
+                if path is walkthrough
+                else "Canadian market analysis"
+            )
+            st.caption(f"{flow}   /   Step {j+1} of {len(path)}")
+            with st.container(horizontal=True):
+                if j:
+                    st.page_link(
+                        pages[path[j - 1]],
+                        label=routes[path[j - 1]][0],
+                        icon=":material/arrow_back:",
+                    )
+                if j + 1 < len(path):
+                    st.page_link(
+                        pages[path[j + 1]],
+                        label="Next · " + routes[path[j + 1]][0],
+                        icon=":material/arrow_forward:",
+                    )
+                else:
+                    st.page_link(
+                        pages[0], label="Executive Summary", icon=":material/dashboard:"
+                    )
         display(i, title, pages, technical, t, n)
+        st.divider()
+        if i in walkthrough[:-1]:
+            nxt = walkthrough[walkthrough.index(i) + 1]
+            st.page_link(
+                pages[nxt],
+                label="Continue to " + routes[nxt][0],
+                icon=":material/arrow_forward:",
+            )
+        elif i == 10:
+            st.write(
+                "Before scaling the call list, a randomized pilot needs to establish whether outreach actually improves contribution."
+            )
+            st.page_link(pages[12], label="Design the pilot", icon=":material/science:")
+        elif i == 1:
+            st.page_link(
+                pages[9],
+                label="Apply the trends to projected policy value",
+                icon=":material/arrow_forward:",
+            )
+        elif i in [5, 6, 7]:
+            st.page_link(
+                pages[17],
+                label="Return to model selection",
+                icon=":material/arrow_back:",
+            )
+        else:
+            st.page_link(
+                pages[8], label="Return to policy valuation", icon=":material/payments:"
+            )
 
     return st.Page(
-        view,
-        title=title,
-        icon=f":material/{icons[i]}:",
-        url_path=title.split()[0].lower() + str(i),
-        default=i == 0,
+        view, title=title, icon=f":material/{icon}:", url_path=slug, default=i == 16
     )
 
 
-for group, titles in groups.items():
-    nav[group] = []
-    for title in titles:
-        page = make(len(pages), title)
-        nav[group].append(page)
-        pages.append(page)
-
-
-# Keep existing deep links stable when adding the CLV backtest.
-def clv_accuracy():
-    display(15, "CLV Accuracy", pages, technical, t, n)
-
-
-pages.append(
-    st.Page(
-        clv_accuracy,
-        title="CLV Accuracy",
-        icon=":material/fact_check:",
-        url_path="clv-accuracy",
-    )
-)
-nav["Business decisions"].insert(1, pages[-1])
-current = st.navigation(nav, position="sidebar", expanded=True)
+pages = [make(i, *route) for i, route in enumerate(routes)]
+current = st.navigation(pages, position="hidden")
 with st.sidebar:
+    st.markdown("**LTV case study**")
+    for i in walkthrough:
+        st.page_link(pages[i])
+    st.page_link(pages[0])
+    st.markdown("**Canadian market analysis**")
+    for i in market_path:
+        st.page_link(pages[i])
+    for group, ids in extra.items():
+        with st.expander(
+            group, expanded=any(current.url_path == pages[k].url_path for k in ids)
+        ):
+            for i in ids:
+                st.page_link(pages[i])
     technical = (
         st.radio("Viewing mode", ["Business", "Technical"], horizontal=True)
         == "Technical"

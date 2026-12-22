@@ -11,6 +11,7 @@ from utils.theme import THEME
 from src.economics import value, optimize, scenarios
 from src.trial import sample_size
 from src.monitor import alerts
+from src import walkthrough as guide
 from src.presentation import table, label, projection_table
 from src.vehicle_summary import INDICES
 
@@ -384,10 +385,10 @@ def data_view(i, x, t, technical):
             ("Duplicate rows", str(a["duplicates"]), "Unique ID and year"),
         )
         st.write(
-            "Each record represents a policy in one calendar year. We follow active policies for one year to compare their expected claims and continued coverage with actual outcomes."
+            "Each record represents a policy in one calendar year. The following year reveals the claims incurred and whether each policy remained active."
         )
         stages = read("stages.csv")
-        st.subheader("Which policies can we follow?")
+        st.subheader("Which policies have observable outcomes?")
         stages.loc[stages.matched == 0, ["matched", "continued"]] = np.nan
         table(stages[["year", "original", "eligible", "matched", "continued"]])
         st.caption(
@@ -400,7 +401,7 @@ def data_view(i, x, t, technical):
             ]
         )
         render_insight(
-            f"All historical totals reconcile to the source within €0.01. We keep {a['zero_loss_claim_rows']:,} records with reported claims and no incurred loss when estimating frequency."
+            f"All historical totals reconcile to the source within €0.01. The frequency estimate includes {a['zero_loss_claim_rows']:,} records with reported claims and no incurred loss."
         )
         if technical:
             with st.expander("Source sample and validation checks"):
@@ -534,8 +535,9 @@ def data_view(i, x, t, technical):
             "Ordered by realized loss, largest first. This describes tail concentration after outcomes arrive."
         )
     else:
-        st.write(
-            "At the close of year t, transform current policy history. Predict status and losses during t + 1. No future claim, exposure, premium, status or ID enters the feature matrix."
+        guide.targets(read, x)
+        st.caption(
+            "Inputs come from the snapshot. Future claims, premiums, status and exposure are reserved for evaluation. Policy IDs only link records."
         )
         k = st.selectbox(
             "Available feature",
@@ -575,7 +577,7 @@ def models(i, technical):
         )
     else:
         st.write(
-            "We forecast how often claims occur and how much each claim costs. Together they estimate the annual claims budget for a policy."
+            "The expected number of claims and their average size determine the annual claims budget for each policy."
             if not technical
             else "Annual cost = reported claims per exposed year × incurred euros per reported claim. Gamma fits positive policy averages weighted by count. A training count share adjusts for zero-cost rows."
         )
@@ -701,7 +703,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
             ("Net gain", eur(r.Profit), "Outreach scenario"),
         )
         render_insight(
-            f"Pilot {len(z):,} optional calls for {eur(r.Spend)}. At {t.uplift:+.2%} assumed uplift, expect {r.Renewals:.1f} additional renewals. Churn-first targeting yields {eur(res.Profit.iloc[1])}."
+            f"A pilot of {len(z):,} calls would cost {eur(r.Spend)}. Assuming a {100*t.uplift:.2f} percentage point increase in renewal probability, the model projects {r.Renewals:.1f} additional renewals. Targeting by cancellation risk alone would yield {eur(res.Profit.iloc[1])}."
             if len(z)
             else "Hold the outreach budget. No calls meet the current constraints and positive-value rule."
         )
@@ -799,15 +801,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
                 f"{len(z.index.difference(changed.index)):,} selected calls drop out under the adverse scenario. {len(changed):,} calls remain eligible for selection within budget."
             )
     if i == 8:
-        st.write(
-            "What is each policy worth if it renews, and how much of that value can we expect before the decision?"
-        )
-        if len(pages) > 15:
-            st.page_link(
-                pages[15],
-                label="CLV Accuracy · Check the first year against 2024 outcomes",
-                icon=":material/fact_check:",
-            )
+        guide.valuation(d, x, t)
         cards(
             ("Conditional", eur(x.conditional.mean()), "Mean if renewed"),
             ("Before renewal", eur(x.ltv.mean()), "Mean discounted value"),
@@ -843,6 +837,20 @@ def decision(i, x, d, path, res, z, t, pages, technical):
             "The projection holds future persistence constant after the selected shift. It excludes acquisition costs already spent. Five-year outcomes are unobserved."
         )
     if i == 10:
+        policy = guide.example(x)
+        st.subheader(f"Policy {int(policy.id)} · Is an extra call worthwhile?")
+        st.write(
+            f"A call only creates value if it changes the renewal decision. Each additional renewal is worth the conditional value (€{policy.conditional:,.2f}). At {policy.delta*100:.2f} percentage points of assumed uplift, the expected benefit is €{policy.delta*policy.conditional:,.2f} before the €{t.fee:,.2f} call cost."
+        )
+        reason = (
+            "This policy qualifies for the proposed pilot."
+            if policy.name in z.index
+            else "This policy remains on standard service under the current eligibility, budget and capacity rules."
+        )
+        st.write(f"**Expected net gain on this call is €{policy.gain:,.2f}.** {reason}")
+        st.caption(
+            "The backtest found weaker individual ranking than the coverage benchmark. The call list is a hypothesis for a randomized pilot. Only a comparison with usual service can establish incremental profit."
+        )
         st.subheader("Net contribution by outreach strategy")
         compare(res)
         a, b = st.tabs(["Campaign results", "Budget efficiency"])
@@ -937,6 +945,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
             return int(x.loc[s.idxmax(), "id"])
 
         cases = {
+            "Case study policy": int(guide.example(x).id),
             "Highest gain": best(x.gain),
             "High premium with weak margin": best(x.annual - x.margin * 2),
             "High risk with low gain": best(x.churn - x.gain.rank(pct=True)),
@@ -1140,13 +1149,16 @@ def operations(i, x, t, technical):
 
 
 def display(i, title, pages, technical, t, n):
+    if i == 16:
+        guide.overview(read, cards, chart, pages, technical, n)
+        return
     if i == 0:
         st.markdown(
             """<section class="hero"><p class="eyebrow">Independent case study · Personal auto</p><h1>Auto Insurance Customer Profitability &amp; Renewal Optimization</h1><p class="hero-copy">Integrating Loss Cost, Customer Lifetime Value, Market Risk and Retention Investment Optimization</p></section>""",
             unsafe_allow_html=True,
         )
         st.write(
-            "Which policies justify a renewal call? We combine Spanish claims and persistence estimates with Canadian market scenarios to allocate a limited monthly budget."
+            "The decision is how to allocate a limited monthly service budget. Projected policy value determines the contribution at stake, while the assumed effect of a call determines how much of that value the call could recover."
         )
     else:
         st.title(title)
@@ -1155,12 +1167,32 @@ def display(i, title, pages, technical, t, n):
 
         accuracy_page(technical, read, cards, chart)
         return
+    if i == 1:
+        st.write(
+            "Ontario reports describe how premiums, claim costs and vehicle risk have changed. This separate analysis uses Canadian data to choose stress assumptions. The Spanish policy models contain no Canadian records."
+        )
+        st.caption(
+            "Start with industry experience, compare vehicle indices, then inspect the prospective trends used in the stress test. Canadian dollar amounts stay separate from euro projections."
+        )
+    if i == 9:
+        st.write(
+            "How sensitive is projected policy value to a change in claims inflation? Ontario trend ranges provide scenarios for the Spanish sample. The exercise does not estimate Canadian policy values."
+        )
     d = read("demo.parquet").head(n)
     x, path = value(d, t)
+    if i == 17:
+        guide.selection(read, x, pages, technical)
+        return
     res, z = optimize(x, t)
     if i in [0, 8, 9, 10, 11]:
         st.caption(
-            f"{t.horizon} {'year' if t.horizon==1 else 'years'} · {t.trend:.2%} loss trend · {t.growth:.2%} premium growth · {eur(t.budget)} budget · {t.uplift:.2%} assumed uplift · Spanish policy values in EUR"
+            f"{t.horizon} {'year' if t.horizon==1 else 'years'} · {t.trend:.2%} loss trend · {t.growth:.2%} premium growth · "
+            + (
+                f"{eur(t.budget)} budget · {100*t.uplift:.2f} pp assumed uplift · "
+                if i in [0, 10, 11]
+                else ""
+            )
+            + "Spanish policy values in EUR"
         )
         decision(i, x, d, path, res, z, t, pages, technical)
     elif i == 1:

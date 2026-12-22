@@ -1,8 +1,12 @@
 # Auto Insurance Customer Profitability & Renewal Optimization
 
-An independent Streamlit study of optional service outreach. Start with the executive summary, open the market stress view, then vary uplift and budget in the sidebar. Use Technical mode for the code behind each page. The original portfolio stays in the parent directory.
+The six-step case study begins with the Spanish portfolio, defines the prediction targets, compares candidate models, values a policy, checks the first observable year and concludes with the optional outreach decision. Follow policy 126733 from its snapshot to the call recommendation. The Executive Summary is a shortcut for a short business review.
 
-![Executive summary](docs/desktop.png)
+The Canadian market path connects Ontario experience and vehicle indices to financial stress testing. The Data & model details and Testing & operations sections support follow-up questions.
+
+![Portfolio overview](docs/desktop.png)
+![Model comparison](docs/model-selection.png)
+![Policy lifetime value](docs/valuation.png)
 ![Financial comparison](docs/charts.png)
 
 [Mobile layout](docs/mobile.png) · [Business brief](docs/Executive_Summary.md) · [Interview walkthrough](docs/Interview_Walkthrough.md) · [35 interview questions](docs/Technical_Interview_QA.md) · [Learning guide](docs/Project_Learning_Guide.md)
@@ -46,6 +50,7 @@ python -m unittest discover -s tests
 python -m tests.ui
 python -m tests.interview
 python tests/browser.py
+python tests/flow.py 8541
 ~~~
 
 The Streamlit checks cover both viewing modes, including a simulated cloud setup without individual vehicle records. The browser test requires Chrome and the running server on port 8541. For the responsive layout checks, launch on port 8546 and run python tests/layout.py. For training only, run python -m src.build followed by python -m src.train. The batch command accepts one trusted v1 bundle and one snapshot. See [field definitions](docs/Data_Dictionary.md). Only load trusted joblib artifacts. For MLflow the local file backend is enabled explicitly. No remote tracing or deployment is required.

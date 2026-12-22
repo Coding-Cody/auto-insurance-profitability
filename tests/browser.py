@@ -10,22 +10,17 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1600)
     print(page.locator("body").inner_text()[:950], flush=True)
     page.screenshot(path="docs/desktop.png")
-    print(
-        page.locator("a").evaluate_all('(xs)=>xs.map(x=>x.getAttribute("href"))')[:22]
-    )
-    page.locator("h3").first.scroll_into_view_if_needed()
-    page.evaluate("window.document.querySelector('[data-testid=stMain]').scrollTop=825")
-    page.wait_for_timeout(900)
+    page.goto("http://127.0.0.1:8541/executive")
+    page.get_by_text("Value at risk", exact=True).first.wait_for()
+    page.evaluate("document.querySelector('[data-testid=stMain]').scrollTop=850")
+    page.wait_for_timeout(1800)
     page.screenshot(path="docs/charts.png")
     import sys
 
-    for a in (
-        []
-        if "--screens" in sys.argv
-        else page.locator("a").evaluate_all('(xs)=>xs.map(x=>x.getAttribute("href"))')[
-            2:16
-        ]
-    ):
+    links = page.locator('[data-testid="stSidebar"] a').evaluate_all(
+        "(xs)=>xs.map(x=>x.href)"
+    )
+    for a in ([] if "--screens" in sys.argv else set(links)):
         page.goto(a)
         page.wait_for_selector("[data-testid=stMain] h1, [data-testid=stException]")
         page.wait_for_timeout(1750)
