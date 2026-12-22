@@ -193,7 +193,7 @@ def early_page(technical, read, cards, chart):
             (
                 "**Later-year test.** The 2022 snapshot predicts 2023 for training and validation. The 2023 snapshot predicts 2024 for testing. Only policies active at the end of the outcome year contribute to this continuation proxy."
                 if annual
-                else "**Within 2022.** Three disjoint policy groups from the same snapshot support training, validation and testing. The target includes both 2023 and 2024 margins, including partial years before cancellation."
+                else "**Within 2022.** Three disjoint policy groups from the same snapshot support training, validation and testing. The target includes both 2023 and 2024 contributions, including partial years before cancellation."
             )
             + (
                 " First-observed new business is filtered by insured exposure. Exact customer age is unavailable."

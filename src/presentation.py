@@ -95,7 +95,7 @@ LABELS = {
     "Pre-tax CAD thousands": "Pre-tax (CA$000)",
 }
 EURO = set(
-    "annual premium vehicle losses margin ltv total_premium total_incurred Annual Losses Severity Contribution Profit Spend Unused CPA Gain Average forecast observed contribution EUR_total EUR_eligible losses_total losses_eligible Premium Cost Margin".split()
+    "annual premium vehicle losses ltv total_premium total_incurred Annual Losses Severity Contribution Profit Spend Unused CPA Gain Average forecast observed contribution EUR_total EUR_eligible losses_total losses_eligible Premium Cost".split()
 ) | {"Loss cost", "Premium per year", "Conditional PV", "Expected PV", "Cumulative PV"}
 PERCENT = set(
     "Persistence Survival ROI NextROI LossRatio prob active pred obs ratio precision10 recall10".split()
@@ -196,4 +196,4 @@ def projection_table(d):
     with a:
         table(d[["Year", "Survival", "Conditional PV", "Expected PV", "Cumulative PV"]])
     with b:
-        table(d[["Year", "Premium", "Cost", "Margin"]])
+        table(d[["Year", "Premium", "Cost", "Contribution"]])

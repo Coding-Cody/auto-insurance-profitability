@@ -9,6 +9,7 @@ from sklearn.linear_model import (
     LogisticRegression,
 )
 from sklearn import metrics as m
+from xgboost import XGBClassifier, XGBRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
 from threadpoolctl import threadpool_limits
 from src.model import features, transformer, score, explain, required
@@ -86,9 +87,32 @@ def train(h):
         boost = (LGBMClassifier if task == "renewal" else LGBMRegressor)(
             objective=obj, **options
         )
-        models = {"Mean": None, "GLM": glm, "LightGBM": boost}
+        objective = {
+            "frequency": "count:poisson",
+            "severity": "reg:gamma",
+            "cost": "reg:tweedie",
+            "renewal": "binary:logistic",
+        }[task]
+        xgb = (XGBClassifier if task == "renewal" else XGBRegressor)(
+            objective=objective,
+            tree_method="hist",
+            n_estimators=80,
+            learning_rate=0.045,
+            max_depth=3,
+            min_child_weight=30,
+            reg_lambda=10,
+            random_state=42,
+            n_jobs=2,
+            **({"tweedie_variance_power": 1.5} if task == "cost" else {}),
+        )
+        models = {"Mean": None, "GLM": glm, "LightGBM": boost, "XGBoost": xgb}
+        hybrids = {
+            "Frequency × severity": "GLM",
+            "XGBoost × Gamma": "XGBoost",
+            "LightGBM × Gamma": "LightGBM",
+        }
         if task == "cost":
-            models["Frequency × severity"] = None
+            models.update(dict.fromkeys(hybrids))
         for name, model in models.items():
             if model is not None:
                 model.fit(X["train"][w > 0], y[w > 0], sample_weight=w[w > 0])
@@ -97,7 +121,12 @@ def train(h):
                 if name == "Mean":
                     p = np.full(len(d), np.average(y, weights=w))
                 elif model is None:
-                    p = pred["frequency", s] * pred["severity", s] * b["paid"]
+                    frequency_model = hybrids[name]
+                    p = (
+                        pred["frequency", frequency_model, s]
+                        * pred["severity", "GLM", s]
+                        * b["paid"]
+                    )
                 else:
                     p = (
                         model.predict_proba(X[s])[:, 1]
@@ -105,8 +134,8 @@ def train(h):
                         else model.predict(X[s])
                     )
                 ms = 1000 * (time.perf_counter() - start)
-                if name == "GLM":
-                    pred[task, s] = p
+                if task in ("frequency", "severity"):
+                    pred[task, name, s] = p
                 yt, wt = targets(d, task)
                 table.append(
                     dict(
@@ -115,7 +144,7 @@ def train(h):
                         split=s,
                         n=int((wt > 0).sum()),
                         ms=ms,
-                        **evaluate(task, yt, p, wt)
+                        **evaluate(task, yt, p, wt),
                     )
                 )
         b[task] = glm

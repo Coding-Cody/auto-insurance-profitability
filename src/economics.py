@@ -22,7 +22,7 @@ def value(d, t):
     x = d.copy()
     x["churn"] = 1 - x.prob
     x["ratio"] = x.cost / x.annual
-    x["margin"] = x.annual * (1 - t.expense - t.commission) - x.cost
+    x["contribution"] = x.annual * (1 - t.expense - t.commission) - x.cost
     x["conditional"] = 0.0
     survival = (x.prob + t.future_shift).clip(0, 1)
     rows = []
@@ -60,7 +60,7 @@ def value(d, t):
             "Survival",
             "Premium",
             "Cost",
-            "Margin",
+            "Contribution",
             "Conditional PV",
             "Expected PV",
             "Cumulative PV",

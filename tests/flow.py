@@ -68,6 +68,21 @@ with sync_playwright() as pw:
             assert p.evaluate("document.body.scrollWidth") <= 390
             p.set_viewport_size({"width": 1512, "height": 1020})
         if i == 2:
+            for tab, marker in [
+                ("Customer-month data", "benchmark LightGBM early"),
+                ("Many categories", "Test CatBoost"),
+                ("Policy records", "Test XGBoost alongside"),
+            ]:
+                main.get_by_role("tab", name=tab, exact=True).click()
+                main.get_by_text(marker, exact=False).first.wait_for()
+            for target, marker in [
+                ("Frequency", "XGBoost has the lowest validation deviance"),
+                ("Severity", "Gamma GLM leads on validation deviance"),
+            ]:
+                main.get_by_role("radiogroup").get_by_text(
+                    target, exact=True
+                ).first.click()
+                main.get_by_text(marker, exact=False).first.wait_for()
             main.get_by_text("Persistence", exact=True).last.click()
             main.get_by_text(
                 "Logistic regression had a small advantage", exact=False

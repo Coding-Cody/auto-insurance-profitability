@@ -10,3 +10,10 @@ Training uses 2022 active snapshots with a 2023 label and ID modulo five outside
 Regularization and modest 80-tree challenger settings were fixed for comparability. No exhaustive tuning. Selection balances validation deviance, Brier, stable interpretation and maintenance. The product overpredicts validation losses by 11.78% and underpredicts holdout losses by 3.53%. Watch temporal instability.
 
 For analysts only. Review coverage, premium and payment subgroup errors, access to service and proxy discrimination. Excluding sensitive fields cannot establish fairness. Require actuarial, privacy and business approval, documented purpose, limited retention, access controls and human review. Stop outreach on integrity incidents. Preserve previous model, schema, transformed snapshot and approvals for rollback. No regulatory compliance or transferability claim.
+
+
+### Retrospective challenger study
+
+The score used for valuation retains Poisson and Gamma GLMs plus logistic regression. The expanded comparison fits XGBoost and LightGBM with matching Poisson, Gamma, Tweedie and binary targets. Both hybrid challengers change only the frequency estimate while keeping the adjusted Gamma GLM severity fixed. XGBoost improves validation frequency deviance from 1.0580 to 1.0531. Its hybrid cost deviance changes from 84.3038 on validation to 88.1464 on later outcomes, compared with 84.6019 and 88.0457 for the two GLMs. The 2024 data were already available when extending the candidate set. Require new temporal evidence before replacing the original forecast.
+
+Direct LTV regression is a separate experiment with a signed profit target. See [Early LTV](Early_LTV.md). Customer-month scale and high-cardinality broker examples in Model Selection illustrate future benchmark designs. No CatBoost or large-scale runtime results are claimed.

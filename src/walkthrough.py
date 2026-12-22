@@ -61,7 +61,7 @@ def overview(read, cards, chart, pages, technical, n):
     chart(f.update_yaxes(tickprefix="€"), 310)
     before, after = annual.iloc[0], annual.iloc[-1]
     render_insight(
-        f"Premium less claims per exposed year went from €{before.Premium-before.Loss:,.0f} in 2022 to €{after.Premium-after.Loss:,.0f} in 2024, before expenses. The same premium can support very different margins when expected claims vary."
+        f"Premium less claims per exposed year went from €{before.Premium-before.Loss:,.0f} in 2022 to €{after.Premium-after.Loss:,.0f} in 2024, before expenses. The same premium can support very different contributions when expected claims vary."
     )
     st.caption(
         "One exposed year represents twelve months of insurance. The source reports total premium, used here as an earned-premium proxy. Changes in the mix of policies also affect the averages."
@@ -122,7 +122,7 @@ def targets(read, x):
         )
     )
     st.write(
-        "Frequency multiplied by severity gives expected annual loss cost. Deducting that cost and expenses from premium gives annual margin. Persistence determines how much of that margin is likely to materialize."
+        "Frequency multiplied by severity gives expected annual loss cost. Subtract expected claims, expenses and commissions from annual premium to estimate annual underwriting contribution. Persistence determines how much of that contribution is likely to materialize."
     )
     st.caption(
         "The file has no exact expiry date or cancellation reason. Continued activity is a renewal proxy. Missing follow-up remains unknown."
@@ -153,14 +153,19 @@ def targets(read, x):
 
 def selection(read, x, pages, technical):
     st.write(
-        "Model selection used the 2023 validation outcomes. The next calendar year tests whether the chosen models still perform on later business. Each prediction answers a different question, so compare errors within a target."
+        "**Which models drive policy value?** The current forecast uses three generalized linear models (GLMs). Poisson and Gamma describe the outcomes being modelled. Both linear models and boosted trees can use these objectives."
     )
     m = read("metrics.csv")
     choices = [
-        ("frequency", "Frequency", "GLM", "Poisson"),
-        ("severity", "Severity", "GLM", "Gamma"),
-        ("cost", "Annual loss cost", "Frequency × severity", "Frequency × severity"),
-        ("renewal", "Persistence", "GLM", "Logistic"),
+        ("frequency", "Frequency", "GLM", "Poisson GLM"),
+        ("severity", "Severity", "GLM", "Gamma GLM"),
+        (
+            "cost",
+            "Annual loss cost",
+            "Frequency × severity",
+            "Poisson GLM × adjusted Gamma GLM",
+        ),
+        ("renewal", "Persistence", "GLM", "Logistic regression"),
     ]
 
     def number(task, model, split, metric):
@@ -188,14 +193,47 @@ def selection(read, x, pages, technical):
     table(
         pd.DataFrame(
             rows,
-            columns=["Target", "Selected model", "Measure", "Validation", "Final test"],
+            columns=["Target", "Model in use", "Measure", "Validation", "2024 test"],
         ),
-        {"Validation": "{:.3f}", "Final test": "{:.3f}"},
+        {"Validation": "{:.4f}", "2024 test": "{:.4f}"},
     )
     st.caption(
-        "Lower is better within each row. Different measures have different scales. Annual loss cost combines the selected frequency and severity models."
+        "Lower is better within each row. Training and validation use separate policies with 2023 outcomes. The next year checks stability over time. Some policies return in 2024."
     )
-    st.subheader("Why these models?")
+    st.subheader("Which algorithm would fit the data?")
+    current, scale, categories = st.tabs(
+        ["Policy records", "Customer-month data", "Many categories"]
+    )
+    with current:
+        n = int(number("frequency", "GLM", "train", "n"))
+        n_sev = int(number("severity", "GLM", "train", "n"))
+        st.write(
+            f"**Test XGBoost alongside GLMs and LightGBM.** The source contains 354,140 policy-year records. After the time split and eligibility checks, frequency has {n:,} training rows and severity has only {n_sev:,}. The smaller sample makes it important to check whether extra complexity helps."
+        )
+        st.write(
+            "A shallow tree can detect interactions such as prior claims having different implications across vehicle ages. Compare all three approaches on identical inputs, weights and dates, then check whether better claim forecasts also improve total loss cost."
+        )
+    with scale:
+        st.write(
+            "**At tens of millions of customer-months, benchmark LightGBM early.** Histogram-based training makes it a candidate when compute and memory constrain the number of experiments. Compare it with histogram-based XGBoost under the same hardware and tuning budget."
+        )
+        st.write(
+            "Keep each customer's future months out of training when scoring an earlier snapshot. Use rolling time splits, track peak memory and training time, then compare survival calibration, value error and scoring latency. Repeated months can add many rows without adding many independent customers."
+        )
+        st.caption(
+            "Scale scenario only. LightGBM was fitted on the annual data. This study did not run a multi-million-row speed test."
+        )
+    with categories:
+        st.write(
+            "**Test CatBoost when broker ID, product and region have many distinct values.** Compare native categorical handling with a regularized baseline. Rare brokers may have very little history, so report errors separately for established, rare and unseen brokers."
+        )
+        st.write(
+            "Build features as of each prediction date. Keep later losses out of historical category statistics. Add a broker holdout if the rollout includes new distributors, then compare channel bias and channel × cohort WAPE."
+        )
+        st.caption(
+            "Proposed experiment. The Spanish model uses coverage, payment frequency, bonus score and fuel type as categorical inputs. Broker IDs are unavailable. CatBoost has no measured result here."
+        )
+    st.subheader("Which model wins on validation?")
     target = st.radio(
         "Compare alternatives",
         ["Annual loss cost", "Persistence", "Frequency", "Severity"],
@@ -204,28 +242,47 @@ def selection(read, x, pages, technical):
     task, _, model, name = next(c for c in choices if c[1] == target)
     metric = "Brier" if task == "renewal" else "deviance"
     candidates = m[(m.task == task) & (m.split == "validation")].sort_values(metric)
+    family = {
+        "frequency": "Poisson",
+        "severity": "Gamma",
+        "cost": "Tweedie",
+        "renewal": "binary",
+    }[task]
     display_name = {
-        "GLM": {
-            "frequency": "Poisson",
-            "severity": "Gamma",
-            "cost": "Direct Tweedie",
-            "renewal": "Logistic",
-        }[task],
+        "GLM": "Tweedie GLM" if task == "cost" else name,
         "Mean": "Portfolio mean",
+        "Frequency × severity": "Poisson GLM × Gamma",
+        "LightGBM": f"LightGBM · {family}",
+        "XGBoost": f"XGBoost · {family}",
     }
-    rationale = {
-        "cost": "The two-part forecast had the lowest validation deviance, narrowly ahead of direct Tweedie. Separating claim counts from claim sizes also helps the claims team investigate forecast errors. LightGBM came closer to the aggregate validation loss, so total cost still needs a separate check.",
-        "frequency": "LightGBM achieved slightly lower validation deviance. The difference was under 0.1%. The Poisson model keeps the exposure adjustment and individual effects easy to explain. The small predictive sacrifice was accepted for that transparency.",
-        "severity": "The Gamma model had the lowest validation deviance. LightGBM had lower absolute error. The choice prioritizes relative fit on positive claim averages. A training adjustment accounts for reported claims on zero-cost rows.",
-        "renewal": "Logistic regression had a small advantage in both Brier score and ranking during validation. Its AUC fell from 0.684 to 0.626 in the final test. This limits confidence in individual rankings even when the average persistence forecast looks reasonable.",
+    definition = {
+        "frequency": "Forecast claims per insured year. Divide the claim count by exposure and weight by exposure so a short policy contributes less than a full year. The Poisson GLM uses a log link. The two tree models can learn nonlinear effects.",
+        "severity": "Forecast average cost per reported claim on policy-years with positive losses. Weight by claim count. The Gamma GLM uses a log link and predicts positive values. A separate training share adjusts for claims on zero-cost rows when converting to annual cost.",
+        "cost": "Compare direct loss per exposed year with a two-part forecast. Direct Tweedie models allow zero losses and positive amounts. In each two-part row the frequency model changes while the same adjusted Gamma GLM supplies claim size.",
+        "renewal": "Predict whether a policy will be active at the next year-end. Each policy has equal weight. Brier score checks probability accuracy, while AUC asks whether continuing policies rank above cancellations.",
     }
-    render_insight(rationale[task])
+    st.write(definition[task])
+    leader = candidates.iloc[0]
+    active = number(task, model, "validation", metric)
+    gain = (active - leader[metric]) / active
+    if leader.model == model:
+        st.markdown(
+            f"**{display_name[model]}** has the lowest validation error and supplies the current forecast."
+        )
+    else:
+        st.markdown(
+            f"**{display_name.get(leader.model, leader.model)}** reduces validation error by **{gain:.2%}** relative to the model in use. The current forecast retains the original GLMs for interpretable policy-level effects."
+        )
     comparison = []
     for _, r in candidates.iterrows():
         comparison.append(
             [
                 display_name.get(r.model, r.model),
-                "Selected" if r.model == model else "Alternative",
+                (
+                    "In use"
+                    if r.model == model
+                    else "Lowest error" if r.model == leader.model else "Alternative"
+                ),
                 r[metric],
                 r.AUC if task == "renewal" else r.ratio,
                 number(task, r.model, "holdout", metric),
@@ -238,8 +295,8 @@ def selection(read, x, pages, technical):
             columns=["Candidate", "Role", "Validation error", secondary, "Test error"],
         ),
         {
-            "Validation error": "{:.4f}" if task == "renewal" else "{:.3f}",
-            "Test error": "{:.4f}" if task == "renewal" else "{:.3f}",
+            "Validation error": "{:.4f}",
+            "Test error": "{:.4f}",
             secondary: "{:.3f}" if task == "renewal" else "{:.1%}",
         },
     )
@@ -248,6 +305,55 @@ def selection(read, x, pages, technical):
         if task == "renewal"
         else "Forecast / actual measures aggregate calibration on validation data. A value of 100% means the totals match, even if individual predictions differ."
     )
+    rationale = {
+        "cost": "The XGBoost frequency and Gamma severity combination leads on validation. Its advantage disappears in 2024. Direct LightGBM comes closest to the validation total among fitted regressions. A budget forecast therefore needs a separate calibration check.",
+        "frequency": "XGBoost has the lowest validation deviance. To see how much that matters for pricing, switch to Annual loss cost and compare the three frequency models paired with the same claim size estimates.",
+        "severity": "The Gamma GLM leads on validation deviance, while LightGBM has lower absolute error. A few very large losses can move the portfolio mean. Check both fit and aggregate calibration before setting a budget.",
+        "renewal": "Logistic regression had a small advantage in both validation Brier score and AUC. Its AUC fell from 0.684 to 0.626 in 2024. That weakens the case for using persistence alone to prioritize calls.",
+    }
+    render_insight(rationale[task])
+    st.caption(
+        "The XGBoost and hybrid comparisons extend an earlier study after its 2024 outcomes were known. These are retrospective checks. A fresh cohort is needed before promoting a challenger."
+    )
+    with st.expander("Check sample size and training fit"):
+        details = []
+        for candidate in candidates.model:
+            details.append(
+                [
+                    display_name.get(candidate, candidate),
+                    int(number(task, candidate, "train", "n")),
+                    number(task, candidate, "train", metric),
+                    int(number(task, candidate, "validation", "n")),
+                    int(number(task, candidate, "holdout", "n")),
+                ]
+            )
+        table(
+            pd.DataFrame(
+                details,
+                columns=[
+                    "Candidate",
+                    "Train rows",
+                    "Train error",
+                    "Validation rows",
+                    "Test rows",
+                ],
+            ),
+            {"Train error": "{:.4f}"},
+        )
+        st.caption(
+            "Training error describes in-sample fit. Each split counts records with positive evaluation weight. Compare models on the same outcome and split."
+        )
+    if technical:
+        with st.expander("Estimator settings and candidate design"):
+            st.write(
+                "The scikit-learn estimators are PoissonRegressor (alpha 0.02), GammaRegressor (alpha 0.15), TweedieRegressor (power 1.5, alpha 0.2) and LogisticRegression (C 0.1). The direct Tweedie GLM is a challenger."
+            )
+            st.write(
+                "All three families share training-only imputation, scaling and one-hot encoding. Both tree libraries use 80 rounds and a learning rate of 0.045. XGBoost uses depth 3 and minimum child weight 30. LightGBM uses 12 leaves and at least 150 observations per leaf. These are fixed configurations with different complexity controls."
+            )
+            st.markdown(
+                "[XGBoost objectives](https://xgboost.readthedocs.io/en/stable/parameter.html) · [LightGBM histogram training](https://lightgbm.readthedocs.io/en/stable/Features.html) · [CatBoost categorical features](https://catboost.ai/docs/en/features/categorical-features)"
+            )
     r = example(x)
     st.subheader(f"Policy {int(r.id)} · Model outputs")
     st.write(
@@ -255,7 +361,7 @@ def selection(read, x, pages, technical):
     )
     st.subheader("Could a single model predict value directly?")
     st.write(
-        "Ridge regression and XGBoost can learn discounted contribution from a short policy history. The early LTV study compares them with simpler forecasts. The component approach also gives a separate estimate of the margin at stake if a policy renews, which the outreach decision requires."
+        "Ridge regression and XGBoost can learn discounted contribution from a short policy history. The early LTV study compares them with simpler forecasts. The component approach also gives a separate estimate of the contribution at stake if a policy renews, which the outreach decision requires."
     )
     if pages:
         with st.container(horizontal=True):
@@ -269,24 +375,24 @@ def selection(read, x, pages, technical):
 def valuation(d, x, t):
     r = example(x)
     _, flows = value(d.loc[[r.name]], t)
-    st.subheader(f"Policy {int(r.id)} · From annual margin to lifetime value")
+    st.subheader(f"Policy {int(r.id)} · From annual contribution to lifetime value")
     st.write(
-        f"**1. Estimate the annual margin.** The annual premium of €{r.annual:,.2f} covers expected claims of €{r.cost:,.2f} and expenses and commissions of €{r.annual*(t.expense+t.commission):,.2f}. That leaves {format_cell('margin',r.margin,'€{:,.2f}')} of expected first-year contribution."
+        f"**1. Estimate the annual contribution.** The annual premium of €{r.annual:,.2f} covers expected claims of €{r.cost:,.2f} and expenses and commissions of €{r.annual*(t.expense+t.commission):,.2f}. That leaves {format_cell('contribution',r.contribution,'€{:,.2f}')} of expected first-year contribution."
     )
     st.write(
-        f"**2. Value the policy if it renews.** A renewal gives the first year a 100% survival weight. Each additional year multiplies the prior weight by the assumed continuation rate of {min(1,max(0,r.prob+t.future_shift)):.1%}. Discounting the expected margins at {t.discount:.2%} gives a conditional value of {format_cell('conditional',r.conditional,'€{:,.2f}')}."
+        f"**2. Value the policy if it renews.** A renewal gives the first year a 100% survival weight. Each additional year multiplies the prior weight by the assumed continuation rate of {min(1,max(0,r.prob+t.future_shift)):.1%}. Discounting the expected contributions at {t.discount:.2%} gives a conditional value of {format_cell('conditional',r.conditional,'€{:,.2f}')}."
     )
     table(
-        flows[["Year", "Margin", "Survival", "Conditional PV"]].rename(
+        flows[["Year", "Contribution", "Survival", "Conditional PV"]].rename(
             columns={
                 "Survival": "Chance still active",
-                "Conditional PV": "Discounted margin",
+                "Conditional PV": "Discounted contribution",
             }
         ),
         {
-            "Margin": "€{:,.2f}",
+            "Contribution": "€{:,.2f}",
             "Chance still active": "{:.1%}",
-            "Discounted margin": "€{:,.2f}",
+            "Discounted contribution": "€{:,.2f}",
         },
     )
     render_insight(

@@ -26,7 +26,7 @@ def generate(n=36000, seed=318):
     loss = rng.gamma(0.85 * claims, 1040) * np.power(1.035, (step - 1) // 12)
     contacts = rng.poisson(0.17 + 0.08 * (hidden[:, None] > 0) + 0.8 * claims)
     price = premium[:, None] * np.power(1.02, (step - 1) // 12) / 12
-    # A cancellation occurs at month-end after the current month's margin.
+    # A cancellation occurs at month-end after the current month's contribution.
     hazard = np.clip(
         (0.007 + 0.002 * partner - 0.001 * broker + 0.002 * (hidden > 0))[:, None]
         + 0.105 * (step % 12 == 0)

@@ -169,7 +169,7 @@ def real(h, b, years, store, raw):
             model = Ridge(alpha=100).fit(x[risk], target[risk])
             estimate += model.predict(x) * (1 if j == 0 else logistic[:, 0])
             bundle[f"margin{j}"] = model
-        pred["Annual margin × survival"] = (estimate, logistic)
+        pred["Annual contribution × survival"] = (estimate, logistic)
     joblib.dump(bundle, f"artifacts/direct_{years}.joblib")
     for window in [0, 1, 3, 6]:
         select = (

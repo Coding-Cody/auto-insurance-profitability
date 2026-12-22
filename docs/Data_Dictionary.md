@@ -16,6 +16,6 @@ The catalogue says transaction. The file contains exactly one row per insured_id
 | prior_count, observed_years | earlier_claims, tenure | Prior observed row and count of observed years. Descriptive only. Missing history shown as zero. |
 | Next totals | count_next, loss_next, years_next, premium_next | Following calendar year only for evaluation. Exclude zero time from rate metrics. |
 | Model scores | prob, frequency, severity, cost | Active probability, claims per year, adjusted EUR per claim, annual EUR loss. |
-| Economics | margin, conditional, ltv, gain | Annual underwriting contribution, value if continued, pre-decision value and net optional contact benefit. |
+| Economics | contribution, conditional, ltv, gain | Annual underwriting contribution, value if continued, pre-decision value and net optional contact benefit. |
 
 Scale numeric features using training moments only. The 47-column source also contains liability subcomponents. Adding liability to its injury and damage breakdown would double count. Use published totals. Driver demographics, territory and brand are excluded. No synthetic claims or arbitrary Canadian joins.

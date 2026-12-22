@@ -16,6 +16,15 @@ from src.presentation import table, label, projection_table
 from src.vehicle_summary import INDICES
 
 
+PREMIUM_COLORS = {
+    "TP": "#496B86",
+    "TPG": "#91B8C4",
+    "CC": "#54988B",
+    "COMP_E": "#E1BC82",
+    "COMP_N": "#BB796C",
+}
+
+
 @st.cache_data
 def read(name):
     p = Path("artifacts") / name
@@ -70,6 +79,7 @@ def histogram(d, k, group):
         plot,
         x=k,
         color=group,
+        color_discrete_map=PREMIUM_COLORS if (k, group) == ("annual", "cover") else None,
         nbins=45,
         barmode="overlay" if group == "year" else "relative",
         opacity=0.65 if group == "year" else 1,
@@ -810,7 +820,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
         histogram(x, "ltv", "cover")
         projection_table(path)
         st.caption(
-            "Premium, cost, margin and value if renewed are per policy. Expected and cumulative values are portfolio totals. The first year assumes the policy renews."
+            "Premium, cost, contribution and value if renewed are per policy. Expected and cumulative values are portfolio totals. The first year assumes the policy renews."
         )
         segments = (
             x.groupby(
@@ -947,7 +957,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
         cases = {
             "Case study policy": int(guide.example(x).id),
             "Highest gain": best(x.gain),
-            "High premium with weak margin": best(x.annual - x.margin * 2),
+            "High premium with low contribution": best(x.annual - x.contribution * 2),
             "High risk with low gain": best(x.churn - x.gain.rank(pct=True)),
             "High value with low risk": best(x.ltv * x.prob),
         }
@@ -982,7 +992,7 @@ def decision(i, x, d, path, res, z, t, pages, technical):
                 ["age", "vehicle", "fuel", "tenure", "earlier_claims", "claims"],
             ]
         )
-        table(x.loc[[row.name], ["losses", "annual", "margin", "ltv"]])
+        table(x.loc[[row.name], ["losses", "annual", "contribution", "ltv"]])
         st.caption(
             "Age is vehicle age. Tenure counts observed years. Earlier claims cover one prior calendar year when available. A positive gain may still fall outside capacity."
         )

@@ -1,6 +1,6 @@
 ### 1. Translate a retention problem into underwriting economics
 
-A marketing model often assigns a positive gross margin to another purchase. An insurance renewal creates a promise to pay uncertain future claims. A customer paying €500 can destroy value if expected claims are €430 and service plus commissions absorb 23% of premium. The expected margin is €500 × 0.77 − €430 = −€45. An additional renewal in this situation increases volume while reducing expected contribution. This case only prioritizes extra service calls. Negative modelled value never changes coverage.
+A marketing model often assigns a positive gross margin to another purchase. An insurance renewal creates a promise to pay uncertain future claims. A customer paying €500 can destroy value if expected claims are €430 and service plus commissions absorb 23% of premium. The expected contribution is €500 × 0.77 − €430 = −€45. An additional renewal in this situation increases volume while reducing expected contribution. This case only prioritizes extra service calls. Negative modelled value never changes coverage.
 
 ### 2. Define the clock first
 

@@ -15,7 +15,7 @@
 
 ### Economics and testing
 
-13. **How is LTV calculated?** Discount future margins with conditional survival starting at one. Multiply the resulting conditional value by current probability once.
+13. **How is LTV calculated?** Discount future contributions with conditional survival starting at one. Multiply the resulting conditional value by current probability once.
 14. **How does retail LTV differ?** Insurance claims may arrive years after the premium and can exceed it. Use expected incurred costs and maturity reviews.
 15. **How is inflation applied?** Grow loss cost independently from premium, beginning in year two. Each scenario replaces the trend.
 16. **Can you validate five years?** No. Backtest the next year, stress later assumptions and build vintage cohorts as outcomes arrive.
