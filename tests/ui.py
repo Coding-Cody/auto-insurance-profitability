@@ -12,7 +12,7 @@ a.radio[0].set_value("Technical").run()
 assert not a.exception and len(a.code)
 print("Controls passed", flush=True)
 for i, path in enumerate(
-    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14".split(),
+    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14 clv-accuracy".split(),
     1,
 ):
     a = AppTest.from_string(
@@ -30,3 +30,13 @@ for i, path in enumerate(
         for task in ["frequency", "severity"]:
             next(w for w in a.radio if w.label == "Target").set_value(task).run()
             assert not a.exception
+    if path == "clv-accuracy":
+        a.radio[0].set_value("Portfolio mean").run()
+        a.radio[1].set_value("Individual prioritization").run()
+        assert not a.exception
+        for field in a.number_input:
+            field.set_value(0)
+        a.run()
+        assert not a.exception and a.info
+    if path == "customer8":
+        assert not a.latex

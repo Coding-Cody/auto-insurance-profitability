@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess, re
 import pandas as pd
 import openpyxl, pypdf
+from src.vehicle_summary import save
 
 
 def market():
@@ -80,6 +81,7 @@ def market():
     frame.dropna(subset=["Year", "Make"]).to_parquet(
         "data/vehicles.parquet", index=False
     )
+    save(frame.dropna(subset=["Year", "Make"]))
     print(market.Coverage.unique(), frame.shape)
 
 

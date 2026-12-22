@@ -12,6 +12,7 @@ from sklearn import metrics as m
 from lightgbm import LGBMClassifier, LGBMRegressor
 from threadpoolctl import threadpool_limits
 from src.model import features, transformer, score, explain, required
+from src.clv_validation import training_means
 
 
 def targets(d, task):
@@ -53,6 +54,7 @@ def evaluate(task, y, p, w):
 def train(h):
     h = h.dropna(subset=["persist"])
     a = h.query("year==2022 and id%5!=0")
+    training_means(a).to_csv("artifacts/clv_benchmarks.csv", index=False)
     v = h.query("year==2022 and id%5==0")
     t = h.query("year==2023")
     sets = dict(train=a, validation=v, holdout=t)
@@ -159,7 +161,7 @@ def train(h):
             b[task].coef_.ravel(),
             index=prep.get_feature_names_out(),
             name="coefficient",
-        ).to_csv("artifacts/" + task + ".csv")
+        ).to_csv("artifacts/" + task + ".csv", index_label="Feature")
     return b
 
 

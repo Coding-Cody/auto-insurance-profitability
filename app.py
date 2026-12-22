@@ -3,6 +3,7 @@ import streamlit as st
 from utils.ui import inject_global_styles
 from src.economics import Terms
 from src.views import display
+from src.presentation import COVERAGE
 
 st.set_page_config(
     page_title="Auto Insurance | Renewal Optimization",
@@ -60,12 +61,31 @@ for group, titles in groups.items():
         page = make(len(pages), title)
         nav[group].append(page)
         pages.append(page)
+
+
+# Keep existing deep links stable when adding the CLV backtest.
+def clv_accuracy():
+    display(15, "CLV Accuracy", pages, technical, t, n)
+
+
+pages.append(
+    st.Page(
+        clv_accuracy,
+        title="CLV Accuracy",
+        icon=":material/fact_check:",
+        url_path="clv-accuracy",
+    )
+)
+nav["Business decisions"].insert(1, pages[-1])
 current = st.navigation(nav, position="sidebar", expanded=True)
 with st.sidebar:
     technical = (
         st.radio("Viewing mode", ["Business", "Technical"], horizontal=True)
         == "Technical"
     )
+    with st.expander("Coverage glossary"):
+        for code, description in COVERAGE.items():
+            st.markdown(f"**{code}** · {description}")
     with st.expander("Scenario assumptions", expanded=False):
         n = st.slider("Eligible policies", 100, 10000, 10000, 100)
         horizon = st.select_slider("Years", options=[1, 3, 5], value=5)

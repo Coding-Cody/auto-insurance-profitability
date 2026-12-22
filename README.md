@@ -7,6 +7,12 @@ An independent Streamlit study of optional service outreach. Start with the exec
 
 [Mobile layout](docs/mobile.png) · [Business brief](docs/Executive_Summary.md) · [Interview walkthrough](docs/Interview_Walkthrough.md) · [35 interview questions](docs/Technical_Interview_QA.md) · [Learning guide](docs/Project_Learning_Guide.md)
 
+## CLV accuracy
+
+Open **CLV Accuracy** from the executive summary or the policy lifetime value page. The historical backtest compares the first discounted year with a continuation proxy for 105,355 policies. It uses fixed assumptions so changing a future scenario cannot change historical performance.
+
+On 2024 outcomes, group WAPE was 32.8% against 48.3% using coverage averages. Estimated value was €1.98 million against a €3.04 million proxy. Pairwise value concordance trailed the reference at 55.8% versus 57.0%. Review these misses before interpreting the three decision scores. [Definitions, weights and caveats](docs/CLV_Accuracy.md).
+
 ## Decision and evidence
 
 With illustrative fees of €8, 800 calls, 10,000 policies and a three-point response, expected additional renewals are 24. The model projects €4,841 net versus −€3,696 under churn-first selection. Ranking by conditional value ties the profit rule. An adverse scenario reduces expected five-year contribution from €534,584 to −€137,034. These results depend on simulated response, forecast assumptions and imperfect predictions.
@@ -24,7 +30,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8541
 ~~~
 
-The normal dashboard needs the included artifacts and no training. Open http://127.0.0.1:8541. Keep the server running while testing. The local vehicle file is intentionally ignored for publication. Rebuild it using the public source where permitted.
+The normal dashboard needs the included artifacts and no training. Open http://127.0.0.1:8541. Keep the server running while testing. The portable vehicle explorer uses artifacts/vehicle_summary.csv. It shows the median for each model year and power type or body style when at least five vehicle rows have a published index. The local make and model detail file stays out of Git.
 
 ## Reproduction
 
@@ -38,10 +44,11 @@ python -m src.track
 python -m src.batch_score --input data/sample.csv --output artifacts/sample_scores.csv
 python -m unittest discover -s tests
 python -m tests.ui
+python -m tests.interview
 python tests/browser.py
 ~~~
 
-The two last tests require the app files and the browser test requires local Chrome and the running server. For training only, run python -m src.build followed by python -m src.train. The batch command accepts one trusted v1 bundle and one snapshot. See [field definitions](docs/Data_Dictionary.md). Only load trusted joblib artifacts. For MLflow the local file backend is enabled explicitly. No remote tracing or deployment is required.
+The Streamlit checks cover both viewing modes, including a simulated cloud setup without individual vehicle records. The browser test requires Chrome and the running server on port 8541. For the responsive layout checks, launch on port 8546 and run python tests/layout.py. For training only, run python -m src.build followed by python -m src.train. The batch command accepts one trusted v1 bundle and one snapshot. See [field definitions](docs/Data_Dictionary.md). Only load trusted joblib artifacts. For MLflow the local file backend is enabled explicitly. No remote tracing or deployment is required.
 
 ## Source register
 
@@ -61,7 +68,6 @@ Canadian sources are public reports. Open redistribution rights were not establi
 
 [Architecture](docs/Architecture.md) · [Model cards](docs/Model_Cards.md) · [Assumptions](docs/Business_Assumptions.md) · [Progress](PROGRESS.md)
 
-For Streamlit Community Cloud, use this folder as the repository root, set app.py as the entry file and Python 3.12. Include the app, utils, src, docs, requirements.txt, .streamlit/config.toml and approved compact artifacts. Exclude local environment folders, raw data, tracking runs, model binaries and secrets. Confirm authorization for the photo and contact information before publishing. Without the IBC extract the vehicle tab displays local retrieval instructions. No cloud instance was provisioned.
+For Streamlit Community Cloud, use this folder as the repository root, set app.py as the entry file and Python 3.12. Include the app, utils, src, docs, requirements.txt, .streamlit/config.toml and approved compact artifacts. Exclude local environment folders, raw data, tracking runs, model binaries and secrets. Confirm authorization for the photo and contact information before publishing. The vehicle tab uses the included group summaries. Individual makes and models are available only where the local IBC extract exists. No cloud instance was provisioned.
 
 Limitations include recurring policy IDs across time, unverified availability of historic reserves, short exposures, no exact renewal dates or customer relationships, no local Canadian policy model, and insufficient observed periods to validate a five-year forecast. Operational recommendations always require human review.
-
