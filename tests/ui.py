@@ -12,7 +12,7 @@ a.radio[0].set_value("Technical").run()
 assert not a.exception and len(a.code)
 print("Controls passed", flush=True)
 for i, path in enumerate(
-    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14 clv-accuracy overview model-selection".split(),
+    "canadian1 data2 portfolio3 feature4 loss5 renewal6 model7 customer8 market9 retention10 individual11 experimentation12 deployment13 methodology14 clv-accuracy overview model-selection early-ltv".split(),
     1,
 ):
     a = AppTest.from_string(
@@ -38,6 +38,13 @@ for i, path in enumerate(
             field.set_value(0)
         a.run()
         assert not a.exception and a.info
+    if path == "early-ltv":
+        for study in ["Two years", "Monthly"]:
+            a.radio[0].set_value(study).run()
+            assert not a.exception and a.code
+        for k in [1, 6, 3]:
+            a.selectbox[0].set_value(k).run()
+            assert not a.exception and a.get("plotly_chart")
     if path == "customer8":
         assert not a.latex
 

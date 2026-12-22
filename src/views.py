@@ -1162,6 +1162,11 @@ def display(i, title, pages, technical, t, n):
         )
     else:
         st.title(title)
+    if i == 18:
+        from src.ltv_page import early_page
+
+        early_page(technical, read, cards, chart)
+        return
     if i == 15:
         from src.clv_page import accuracy_page
 

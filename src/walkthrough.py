@@ -253,9 +253,13 @@ def selection(read, x, pages, technical):
     st.write(
         f"The selected models predict {r.frequency:.3f} claims per year at €{r.severity:,.2f} per claim, giving €{r.cost:,.2f} in annual loss cost. The probability of remaining active is {r.prob:.1%}. These estimates feed the next step."
     )
+    st.subheader("Could a single model predict value directly?")
+    st.write(
+        "Ridge regression and XGBoost can learn discounted contribution from a short policy history. The early LTV study compares them with simpler forecasts. The component approach also gives a separate estimate of the margin at stake if a policy renews, which the outreach decision requires."
+    )
     if pages:
         with st.container(horizontal=True):
-            for k in [5, 6, 7]:
+            for k in [18, 5, 6, 7]:
                 st.page_link(pages[k])
     if technical:
         with st.expander("Training and validation code"):

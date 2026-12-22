@@ -33,8 +33,9 @@ routes = [
     ("CLV Accuracy", "clv-accuracy", "fact_check"),
     ("Portfolio Overview", "overview", "home"),
     ("Model Selection", "model-selection", "compare_arrows"),
+    ("Early LTV & Censoring", "early-ltv", "timeline"),
 ]
-walkthrough = [16, 4, 17, 8, 15, 10]
+walkthrough = [16, 4, 17, 8, 18, 15, 10]
 market_path = [1, 9]
 extra = {
     "Data & model details": [2, 3, 5, 6, 7, 11],

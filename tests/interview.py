@@ -19,7 +19,7 @@ exists = Path.is_file
 with patch.object(
     Path, "is_file", lambda p: False if p.name == "vehicles.parquet" else exists(p)
 ):
-    for i in range(1, 18):
+    for i in range(1, 19):
         a = run(i)
         assert not a.exception, a.exception
         assert not a.code and not a.json and not a.latex, i

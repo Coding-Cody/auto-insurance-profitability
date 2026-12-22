@@ -1,6 +1,6 @@
 # Auto Insurance Customer Profitability & Renewal Optimization
 
-The six-step case study begins with the Spanish portfolio, defines the prediction targets, compares candidate models, values a policy, checks the first observable year and concludes with the optional outreach decision. Follow policy 126733 from its snapshot to the call recommendation. The Executive Summary is a shortcut for a short business review.
+The seven-step case study begins with the Spanish portfolio, defines the prediction targets, compares candidate models, values a policy, challenges the projection with early-history models, checks the first observable year and concludes with the optional outreach decision. Follow policy 126733 from its snapshot to the call recommendation. The Executive Summary is a shortcut for a short business review.
 
 The Canadian market path connects Ontario experience and vehicle indices to financial stress testing. The Data & model details and Testing & operations sections support follow-up questions.
 
@@ -16,6 +16,12 @@ The Canadian market path connects Ontario experience and vehicle indices to fina
 Open **CLV Accuracy** from the executive summary or the policy lifetime value page. The historical backtest compares the first discounted year with a continuation proxy for 105,355 policies. It uses fixed assumptions so changing a future scenario cannot change historical performance.
 
 On 2024 outcomes, group WAPE was 32.8% against 48.3% using coverage averages. Estimated value was €1.98 million against a €3.04 million proxy. Pairwise value concordance trailed the reference at 55.8% versus 57.0%. Review these misses before interpreting the three decision scores. [Definitions, weights and caveats](docs/CLV_Accuracy.md).
+
+## Early LTV and right censoring
+
+Open **Early LTV & Censoring** for direct XGBoost and Ridge forecasts, one-year temporal testing, a two-year within-vintage comparison and a separate simulated monthly experiment. Select a decision to compare validation choices, then inspect held-out errors. In the simulation, open Five-year LTV to follow one policy over time. [Study design and assumptions](docs/Early_LTV.md).
+
+The full pipeline builds these tables. With build dependencies, the raw motor file, prepared cohort and fitted component models in place, run `python -m src.ltv_study` to regenerate just this study. Deploy all eight `artifacts/ltv_*.csv` files with the app. XGBoost is a build dependency only.
 
 ## Decision and evidence
 

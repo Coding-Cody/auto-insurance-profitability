@@ -23,6 +23,7 @@ with sync_playwright() as pw:
                 "Customer Lifetime Value",
                 "Value across the selected portfolio",
             ),
+            ("early-ltv", "Early LTV & Censoring", "Validation choice"),
             ("clv-accuracy", "CLV Accuracy", "Inspect a decision"),
             ("retention10", "Retention Optimization", "Break-even uplift"),
         ]
@@ -33,10 +34,39 @@ with sync_playwright() as pw:
         p.wait_for_timeout(750)
         assert p.url.rstrip("/").endswith(slug), p.url
         assert not p.locator('[data-testid="stException"]').count()
-        if i in (1, 2, 3, 5):
+        if i in (1, 2, 3, 6):
             assert "126733" in main.inner_text()
         print(p.url, main.inner_text()[:110], flush=True)
         p.screenshot(path=out / f"flow{i}.png")
+        if i == 4:
+            for label, marker in [
+                ("Spanish · Two years", "Within 2022"),
+                ("Simulated · 60 months", "Simulation only"),
+            ]:
+                main.get_by_text(label, exact=True).first.click()
+                main.get_by_text(marker, exact=False).first.wait_for()
+                p.wait_for_timeout(700)
+                assert not p.locator('[data-testid="stException"]').count()
+            for tab, marker in [
+                ("Right censoring", "Hidden truth"),
+                ("Five-year LTV", "Simulated test policy"),
+                ("Test errors", "Duration C"),
+                ("Forecast detail", "Inspect a model"),
+            ]:
+                main.get_by_role("tab", name=tab, exact=True).click()
+                main.get_by_text(marker, exact=False).first.wait_for()
+                if tab == "Five-year LTV":
+                    main.get_by_text(
+                        "Five-year forecast model", exact=True
+                    ).first.wait_for()
+                    main.get_by_text(
+                        "From early history", exact=False
+                    ).first.scroll_into_view_if_needed()
+                    p.screenshot(path=out / "flow60.png")
+            p.set_viewport_size({"width": 390, "height": 844})
+            p.wait_for_timeout(700)
+            assert p.evaluate("document.body.scrollWidth") <= 390
+            p.set_viewport_size({"width": 1512, "height": 1020})
         if i == 2:
             main.get_by_text("Persistence", exact=True).last.click()
             main.get_by_text(

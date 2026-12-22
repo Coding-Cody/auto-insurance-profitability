@@ -209,7 +209,7 @@ def accuracy_page(technical, read, cards, chart):
         "**How reliable is the first year of projected policy value?** The historical test steps back one year. Forecasts made from the 2023 snapshot can be compared with 2024 status and contribution. The example policy from the current scoring sample is outside this historical assessment."
     )
     st.caption(
-        "Fixed historical backtest · 15% operating expense · 8% commission · 5% discount. Sidebar scenarios do not change this test. Years two through five remain projections."
+        "Fixed historical backtest · 15% operating expense · 8% commission · 5% discount. Sidebar scenarios do not change this test. This page evaluates the component model across the full portfolio. Early LTV uses separate exposure groups and survival calibration, so its scores are specific to that study."
     )
     baseline = st.radio("Compare with", BASELINES, index=1, horizontal=True)
     st.caption(

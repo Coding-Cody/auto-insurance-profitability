@@ -1,6 +1,7 @@
 from src import download
 from src.build import build
 from src.train import train
+from src.ltv_study import run as study
 from src.market import market
 from src.trial import trial
 from src.model import score, explain, required
@@ -31,4 +32,5 @@ if __name__ == "__main__":
     h = build()
     b = train(h)
     demo(h, b)
+    study(h, b)
     market()
